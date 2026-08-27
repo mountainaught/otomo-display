@@ -5,7 +5,7 @@ from .lib import epd2in13_V4
 from PIL import Image, ImageDraw, ImageFont
 
 epd = epd2in13_V4.EPD()
-logging.basicConfig()
+logging.basicConfig(level=logging.DEBUG)
 
 font_path = os.path.join(os.path.dirname(__file__), "lib", "Font.ttc")
 
