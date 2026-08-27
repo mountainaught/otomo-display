@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 epd = epd2in13_V4.EPD()
 logging.basicConfig()
 
-font_path = os.path.join(os.path.dirname(__file__), "waveshare", "lib", "Font.ttc")
+font_path = os.path.join(os.path.dirname(__file__), "lib", "Font.ttc")
 
 
 class Display:
