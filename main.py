@@ -9,7 +9,7 @@ def handle_callback(data):
 
 async def main_ble_loop():
     print(f"Scanning...")
-    device = await BleakScanner.find_device_by_address(SERVICE_UUID, timeout=20)
+    device = await BleakScanner.find_device_by_name("Five", timeout=20)
     if not device:
         print(f"retying...")
         return
