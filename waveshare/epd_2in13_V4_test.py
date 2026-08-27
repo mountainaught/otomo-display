@@ -2,7 +2,8 @@
 # -*- coding:utf-8 -*-
 import sys
 import os
-libdir = os.path.join(os.path.realpath(__file__), 'lib')
+libdir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'lib')
+print(libdir)
 if os.path.exists(libdir):
     sys.path.append(libdir)
 
