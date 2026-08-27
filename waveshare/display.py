@@ -5,7 +5,7 @@ from .lib import epd2in13_V4
 from PIL import Image, ImageDraw, ImageFont
 
 epd = epd2in13_V4.EPD()
-logging.basicConfig()
+logging.basicConfig(level=logging.ERROR)
 
 
 class Display:
@@ -30,7 +30,7 @@ class Display:
                 pass
 
     async def _run_loop(self):
-        font24 = ImageFont.truetype('lib/Font.ttc', 24)
+        font24 = ImageFont.truetype('waveshare/lib/Font.ttc', 24)
         logging.info("ready")
 
         time_image = Image.new('1', (epd.height, epd.width), 255)
