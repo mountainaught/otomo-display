@@ -29,7 +29,7 @@
 
 
 import logging
-import lib.epdconfig
+from lib import epdconfig
 
 # Display resolution
 EPD_WIDTH = 122
