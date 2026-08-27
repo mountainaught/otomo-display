@@ -1,11 +1,15 @@
 from bleak import BleakClient, BleakScanner
 import asyncio
+from waveshare.display import Display
 
 SERVICE_UUID = "A07498CA-AD5B-474E-940D-16F1FBE7E8CD"
 CHAR_UUID = "51FF12BB-3ED8-46E5-B4F9-D64E2FEC021B"
 
+display = Display()
+
 def handle_callback(data):
     print(f"Received {data}")
+    display.write_number(data)
 
 async def main_ble_loop():
     print(f"Scanning...")
@@ -14,6 +18,8 @@ async def main_ble_loop():
         print(f"retying...")
         return
     print(f"connected!")
+
+    display.start()
 
     async with BleakClient(device) as client:
         await client.start_notify(CHAR_UUID, lambda s, d: handle_callback(d))
