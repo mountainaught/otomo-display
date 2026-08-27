@@ -3,12 +3,11 @@
 import sys
 import os
 libdir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'lib')
-print(libdir)
 if os.path.exists(libdir):
     sys.path.append(libdir)
 
 import logging
-from waveshare.lib import epd2in13_V4
+from lib import epd2in13_V4, epdconfig
 import time
 from PIL import Image,ImageDraw,ImageFont
 
@@ -52,5 +51,5 @@ except IOError as e:
     
 except KeyboardInterrupt:    
     logging.info("ctrl + c:")
-    waveshare.lib.epdconfig.module_exit(cleanup=True)
+    epdconfig.module_exit(cleanup=True)
     exit()
