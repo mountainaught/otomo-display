@@ -1,16 +1,31 @@
-# This is a sample Python script.
+from bleak import BleakClient, BleakScanner
+import asyncio
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+SERVICE_UUID = "A07498CA-AD5B-474E-940D-16F1FBE7E8CD"
+CHAR_UUID = "51FF12BB-3ED8-46E5-B4F9-D64E2FEC021B"
+
+def handle_callback(data):
+    print(f"Received {data}")
+
+async def main_ble_loop():
+    print(f"Scanning...")
+    device = await BleakScanner.find_device_by_address(SERVICE_UUID, timeout=20)
+    if not device:
+        print(f"retying...")
+        return
+    print(f"connected!")
+
+    async with BleakClient(device) as client:
+        await client.start_notify(CHAR_UUID, lambda s, d: handle_callback(d))
+        print("\nlistening...")
+        while True:
+            await asyncio.sleep(1)
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+if __name__ == "__main__":
+    try:
+        asyncio.run(main_ble_loop())
+    except KeyboardInterrupt:
+        print("\nProgram stopped by user.")
+    except Exception as e:
+        print(f"An error occurred in the main loop: {e}")
