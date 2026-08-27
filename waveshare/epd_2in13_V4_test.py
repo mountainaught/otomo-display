@@ -7,7 +7,7 @@ if os.path.exists(libdir):
     sys.path.append(libdir)
 
 import logging
-from waveshare.lib import epd2in13_V4
+import lib.epd2in13_V4
 import time
 from PIL import Image,ImageDraw,ImageFont
 

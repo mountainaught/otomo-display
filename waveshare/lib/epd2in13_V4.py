@@ -29,7 +29,7 @@
 
 
 import logging
-from waveshare.lib import epdconfig
+import lib.epdconfig
 
 # Display resolution
 EPD_WIDTH = 122
