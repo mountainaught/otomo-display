@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from lib import epd2in13_V4
+from .lib import epd2in13_V4
 from PIL import Image, ImageDraw, ImageFont
 
 epd = epd2in13_V4.EPD()
@@ -10,9 +10,9 @@ logging.basicConfig(level=logging.DEBUG)
 
 class Display:
     def __init__(self):
-        self.num = "0"  # store as string from the start — text() needs a str
+        self.num = "0"
         self._update_event = asyncio.Event()
-        self._task = None  # don't create the task yet — see start()
+        self._task = None
 
         logging.info("init and clear")
         epd.init()

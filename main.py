@@ -7,9 +7,11 @@ CHAR_UUID = "51FF12BB-3ED8-46E5-B4F9-D64E2FEC021B"
 
 display = Display()
 
+
 def handle_callback(data):
     print(f"Received {data}")
     display.write_number(data)
+
 
 async def main_ble_loop():
     print(f"Scanning...")
