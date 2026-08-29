@@ -47,7 +47,8 @@ class Display:
             # time_draw.rectangle((10, 10, 220, 105), fill=255)
 
             time_draw.text((0, 0), f"lat: {self.lat}", font=font24, fill=0)
-            time_draw.text((15, 0), f"lon: {self.lon}", font=font24, fill=0)
+            time_draw.text((0, 20), f"lon: {self.lon}", font=font24, fill=0)
+            time_draw.text((0, 40), f"kroniichiwaaaaaa", font=font24, fill=0)
             await asyncio.to_thread(epd.displayPartial, epd.getbuffer(time_image))
 
     def update_pos(self, lat, lon):
