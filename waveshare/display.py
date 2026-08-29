@@ -45,7 +45,7 @@ class Display:
             self._update_event.clear()
             # format is (x1, y1, x2, y2), starting from top left corner
             # time_draw.rectangle((10, 10, 220, 105), fill=255)
-
+            time_draw.rectangle((0, 0, 200, 40), fill=255)
             time_draw.text((0, 0), f"lat: {self.lat}", font=font24, fill=0)
             time_draw.text((0, 20), f"lon: {self.lon}", font=font24, fill=0)
             time_draw.text((0, 40), f"kroniichiwaaaaaa", font=font24, fill=0)
