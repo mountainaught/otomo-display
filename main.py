@@ -1,3 +1,5 @@
+import struct
+import logging
 from bleak import BleakClient, BleakScanner
 import asyncio
 from waveshare.display import Display
@@ -6,11 +8,14 @@ SERVICE_UUID = "00001819-0000-1000-8000-00805f9b34fb"
 CHAR_UUID = "00002a67-0000-1000-8000-00805f9b34fb"
 
 display = Display()
+logging.basicConfig(level=logging.WARN)
 
 
 def handle_callback(data):
-    print(f"Received {data}")
-    display.write_number(data)
+    flags, lat_raw, lon_raw = struct.unpack('<Hii', data)
+    lat = lat_raw / 1e7
+    lon = lon_raw / 1e7
+    logging.info(f"lns rcv: lat {lat}, lon {lon}")
 
 
 async def main_ble_loop():

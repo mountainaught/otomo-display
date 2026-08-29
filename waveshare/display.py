@@ -5,18 +5,19 @@ from .lib import epd2in13_V4
 from PIL import Image, ImageDraw, ImageFont
 
 epd = epd2in13_V4.EPD()
-logging.basicConfig(level=logging.WARN)
-
+logger = logging.getLogger(__name__)
 font_path = os.path.join(os.path.dirname(__file__), "lib", "Font.ttc")
 
 
 class Display:
     def __init__(self):
-        self.num = "0"
+        self.lat = 0
+        self.lon = 0
         self._update_event = asyncio.Event()
         self._task = None
+        self._display_elements = []  # maybe a list of elements
 
-        logging.info("init and clear")
+        logger.info("init and clear")
         epd.init()
         epd.Clear(0xFF)
 
@@ -33,7 +34,7 @@ class Display:
 
     async def _run_loop(self):
         font24 = ImageFont.truetype(font_path, 24)
-        logging.info("ready")
+        logger.info("ready")
 
         time_image = Image.new('1', (epd.height, epd.width), 255)
         time_draw = ImageDraw.Draw(time_image)
@@ -42,11 +43,14 @@ class Display:
         while True:
             await self._update_event.wait()
             self._update_event.clear()
+            # format is (x1, y1, x2, y2), starting from top left corner
+            # time_draw.rectangle((10, 10, 220, 105), fill=255)
 
-            time_draw.rectangle((120, 80, 220, 105), fill=255)
-            time_draw.text((120, 80), self.num, font=font24, fill=0)
+            time_draw.text((0, 0), "lat: %.6f".format(self.lat), font=font24, fill=0)
+            time_draw.text((15, 0), "lon: %.6f".format(self.lon), font=font24, fill=0)
             await asyncio.to_thread(epd.displayPartial, epd.getbuffer(time_image))
 
-    def write_number(self, newval):
-        self.num = str(int.from_bytes(newval))
+    def update_pos(self, lat, lon):
+        self.lat = lat
+        self.lon = lon
         self._update_event.set()
