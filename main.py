@@ -8,7 +8,7 @@ SERVICE_UUID = "00001819-0000-1000-8000-00805f9b34fb"
 CHAR_UUID = "00002a67-0000-1000-8000-00805f9b34fb"
 
 display = Display()
-logging.basicConfig(level=logging.WARN)
+logging.basicConfig(level=logging.INFO)
 
 
 def handle_callback(data):
@@ -16,6 +16,7 @@ def handle_callback(data):
     lat = lat_raw / 1e7
     lon = lon_raw / 1e7
     logging.info(f"lns rcv: lat {lat}, lon {lon}")
+    display.update_pos(lat, lon)
 
 
 async def main_ble_loop():
