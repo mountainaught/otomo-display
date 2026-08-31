@@ -3,7 +3,7 @@ import asyncio
 from display import Display
 from ble import BLEManager
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.WARN)
 
 
 async def main():
@@ -17,7 +17,7 @@ async def main():
         await asyncio.Event().wait()
     finally:
         await ble.stop()
-        display.stop()
+        await display.stop()
 
 if __name__ == "__main__":
     try:

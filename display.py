@@ -20,7 +20,7 @@ class Display:
         # pos
         self.waveshare.add_text("position", "position: ", 14, (0, 40))
         self.waveshare.add_text("lat", "0.0", 14, (0, 60))
-        self.waveshare.add_text("lon ", "0.0", 14, (0, 80))
+        self.waveshare.add_text("lon", "0.0", 14, (0, 80))
         logger.info("pos write!")
 
         # cmd
@@ -29,12 +29,12 @@ class Display:
         logger.info("cmd write!")
         logger.info("display ready!")
 
-    def stop(self):
-        self.waveshare.stop()
+    async def stop(self):
+        await self.waveshare.stop()
 
     def update_pos(self, lat, lon):
-        self.waveshare.update_text("lat", f"{lat:.4f}")
-        self.waveshare.update_text("lon", f"{lon:.4f}")
+        self.waveshare.update_text("lat", f"{lat:.6f}")
+        self.waveshare.update_text("lon", f"{lon:.6f}")
         logger.info(f"pos updated: {lat:.4f}, {lon:.4f}")
 
     def update_cmd(self, cmd):
