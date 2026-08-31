@@ -16,7 +16,7 @@ class BLEManager:
         self.display = display
 
     async def start(self):
-        logger.info(f"Scanning...")
+        logger.info(f"scanning...")
 
         timeout = 10
         for attempt in range(3):
@@ -31,7 +31,7 @@ class BLEManager:
         if self.device is None:
             raise ConnectionError("failed to connect to device!")
 
-        logger.info(f"connected!")
+        logger.info(f"device found!")
         self._task = asyncio.create_task(self._run())
 
     async def stop(self):
@@ -45,8 +45,12 @@ class BLEManager:
 
     async def _run(self):
         async with BleakClient(self.device) as client:
+            logger.info(f"starting listen lns...")
             await client.start_notify(LNS_LOC_CHAR, self.handle_lns)
+
+            logger.info(f"starting listen cmd...")
             await client.start_notify(CMD_GREET_CHAR, self.handle_cmd)
+
             logger.info("\nlistening...")
             while True:
                 await asyncio.sleep(1)
