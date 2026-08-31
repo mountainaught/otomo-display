@@ -22,10 +22,11 @@ class TextElement:
 
 class Waveshare:
     def __init__(self):
-        self._update_event = asyncio.Event()
         self._task = None
 
         self._display_elements: List[TextElement] = []
+        self._update_event = asyncio.Event()
+        self._update_queue: List[TextElement] = []
         self.padding = 2
 
         logger.info("init and clear")
@@ -55,7 +56,7 @@ class Waveshare:
             self._update_event.clear()
 
             logger.info("updating...")
-            for element in self._display_elements:
+            for element in self._update_queue:
                 old_bbox = element.previous_bbox  # in case old one is bigger
                 padding = self.padding
 
@@ -72,18 +73,25 @@ class Waveshare:
                 # clear old text and write new one
                 draw.rectangle(text_bg, fill=255)
                 draw.text(element.position, element.text, font=element.font, fill=0)
+
+                self._update_queue.remove(element)
             await asyncio.to_thread(epd.displayPartial, epd.getbuffer(canvas))
             logger.info("update done!")
 
     def add_text(self, id: str, text: str, font_size: int, position: tuple[int, int]):
-        self._display_elements.append(TextElement(id, text, font_size, position))
+        new_element = TextElement(id, text, font_size, position)
+        self._display_elements.append(new_element)
+
         self._update_event.set()
+        self._update_queue.append(new_element)
         logger.info(f"added {id} with text {text} at {position}")
 
     def update_text(self, id: str, text: str):
         for element in self._display_elements:
             if element.id == id:
                 element.text = text
-                self._update_event.set()
                 logger.info(f"updated {id} with text {text}")
+
+                self._update_event.set()
+                self._update_queue.append(element)
                 break
