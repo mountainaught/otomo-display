@@ -19,7 +19,7 @@ class TextElement:
         self.previous_bbox = [0, 0, 0, 0]
 
 
-class Display:
+class Waveshare:
     def __init__(self):
         self._update_event = asyncio.Event()
         self._task = None
