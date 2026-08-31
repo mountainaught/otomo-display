@@ -1,6 +1,8 @@
 import os
 import asyncio
 import logging
+from typing import List
+
 from .lib import epd2in13_V4
 from PIL import Image, ImageDraw, ImageFont
 
@@ -9,14 +11,22 @@ logger = logging.getLogger(__name__)
 font_path = os.path.join(os.path.dirname(__file__), "lib", "Font.ttc")
 
 
+class TextElement:
+    def __init__(self, id: str, text: str, position: tuple[int, int]):
+        self.id = id
+        self.text = text
+        self.position = position
+        self.previous_bbox = [0, 0, 0, 0]
+
+
 class Display:
     def __init__(self):
-        self.lat = 0
-        self.lon = 0
-        self.msg = ""
         self._update_event = asyncio.Event()
         self._task = None
-        self._display_elements = []  # maybe a list of elements
+
+        self.font = ImageFont.truetype(font_path, 20)
+        self._display_elements: List[TextElement] = []
+        self.padding = 2
 
         logger.info("init and clear")
         epd.init()
@@ -34,28 +44,46 @@ class Display:
                 pass
 
     async def _run_loop(self):
-        font24 = ImageFont.truetype(font_path, 24)
         logger.info("ready")
+        canvas = Image.new('1', (epd.height, epd.width), 255)
+        draw = ImageDraw.Draw(canvas)
 
-        time_image = Image.new('1', (epd.height, epd.width), 255)
-        time_draw = ImageDraw.Draw(time_image)
-        epd.displayPartBaseImage(epd.getbuffer(time_image))
+        epd.displayPartBaseImage(epd.getbuffer(canvas))
 
         while True:
             await self._update_event.wait()
             self._update_event.clear()
-            # format is (x1, y1, x2, y2), starting from top left corner
-            # time_draw.rectangle((10, 10, 220, 105), fill=255)
-            time_draw.rectangle((0, 0, 200, 80), fill=255)
-            time_draw.text((0, 0), f"lat: {self.lat}", font=font24, fill=0)
-            time_draw.text((0, 20), f"lon: {self.lon}", font=font24, fill=0)
-            time_draw.text((0, 50), f"{self.msg}", font=font24, fill=0)
-            await asyncio.to_thread(epd.displayPartial, epd.getbuffer(time_image))
 
-    def update_pos(self, lat, lon):
-        self.lat = lat
-        self.lon = lon
+            logger.info("updating...")
+            for element in self._display_elements:
+                old_bbox = element.previous_bbox  # in case old one is bigger
+                padding = self.padding
+
+                # (x1, y1, x2, y2), white bg to prevent writing over old text
+                text_bg = (
+                    old_bbox[0] - padding, old_bbox[1] - padding,
+                    old_bbox[2] + padding, old_bbox[3] + padding
+                )
+
+                # calculate new bbox, gonna be used next cycle
+                new_bbox = draw.textbbox(element.position, element.text, font=self.font)
+                element.previous_bbox = new_bbox
+
+                # clear old text and write new one
+                draw.rectangle(text_bg, fill=255)
+                draw.text(element.position, element.text, font=self.font, fill=0)
+            await asyncio.to_thread(epd.displayPartial, epd.getbuffer(canvas))
+            logger.info("update done!")
+
+    def add_text(self, id: str, text: str, position: tuple[int, int]):
+        self._display_elements.append(TextElement(id, text, position))
         self._update_event.set()
+        logger.info(f"added {id} with text {text} at {position}")
 
-    def update_msg(self, msg):
-        self.msg = msg
+    def update_text(self, id: str, text: str):
+        for element in self._display_elements:
+            if element.id == id:
+                element.text = text
+                self._update_event.set()
+                logger.info(f"updated {id} with text {text}")
+                break
