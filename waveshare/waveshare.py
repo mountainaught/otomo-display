@@ -73,6 +73,7 @@ class Waveshare:
                 # clear old text and write new one
                 draw.rectangle(text_bg, fill=255)
                 draw.text(element.position, element.text, font=element.font, fill=0)
+                logger.info(f"updated {element.id} with text {element.text} at {element.position}")
 
                 self._update_queue.remove(element)
             await asyncio.to_thread(epd.displayPartial, epd.getbuffer(canvas))
@@ -90,7 +91,6 @@ class Waveshare:
         for element in self._display_elements:
             if element.id == id:
                 element.text = text
-                logger.info(f"updated {id} with text {text}")
 
                 self._update_event.set()
                 self._update_queue.append(element)
