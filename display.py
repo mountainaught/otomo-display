@@ -13,19 +13,19 @@ class Display:
         logger.info("display started")
 
         # logo
-        self.waveshare.add_text("logo_text", "nyaaDisplay v0.2", (0, 0))
-        self.waveshare.add_text("subtext", "yunoCorp", (200, 0))
+        self.waveshare.add_text("logo_text", "nyaaDisplay v0.2", 20, (0, 0))
+        self.waveshare.add_text("subtext", "yunoCorp", 12, (200, 30))
         logger.info("logo write!")
 
         # pos
-        self.waveshare.add_text("position", "position: ", (0, 100))
-        self.waveshare.add_text("lat", "0.0", (0, 120))
-        self.waveshare.add_text("lon ", "0.0", (0, 140))
+        self.waveshare.add_text("position", "position: ", 14, (0, 40))
+        self.waveshare.add_text("lat", "0.0", 14, (0, 60))
+        self.waveshare.add_text("lon ", "0.0", 14, (0, 80))
         logger.info("pos write!")
 
         # cmd
-        self.waveshare.add_text("cmd", "cmd: ", (0, 200))
-        self.waveshare.add_text("cmd_text", "", (0, 220))
+        self.waveshare.add_text("cmd", "cmd: ", 14, (0, 100))
+        self.waveshare.add_text("cmd_text", "", 14, (30, 100))
         logger.info("cmd write!")
         logger.info("display ready!")
 

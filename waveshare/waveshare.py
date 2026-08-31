@@ -12,9 +12,10 @@ font_path = os.path.join(os.path.dirname(__file__), "lib", "Font.ttc")
 
 
 class TextElement:
-    def __init__(self, id: str, text: str, position: tuple[int, int]):
+    def __init__(self, id: str, text: str, font_size: int, position: tuple[int, int]):
         self.id = id
         self.text = text
+        self.font = ImageFont.truetype(font_path, font_size)
         self.position = position
         self.previous_bbox = [0, 0, 0, 0]
 
@@ -24,7 +25,6 @@ class Waveshare:
         self._update_event = asyncio.Event()
         self._task = None
 
-        self.font = ImageFont.truetype(font_path, 20)
         self._display_elements: List[TextElement] = []
         self.padding = 2
 
@@ -66,17 +66,17 @@ class Waveshare:
                 )
 
                 # calculate new bbox, gonna be used next cycle
-                new_bbox = draw.textbbox(element.position, element.text, font=self.font)
+                new_bbox = draw.textbbox(element.position, element.text, font=element.font)
                 element.previous_bbox = new_bbox
 
                 # clear old text and write new one
                 draw.rectangle(text_bg, fill=255)
-                draw.text(element.position, element.text, font=self.font, fill=0)
+                draw.text(element.position, element.text, font=element.font, fill=0)
             await asyncio.to_thread(epd.displayPartial, epd.getbuffer(canvas))
             logger.info("update done!")
 
-    def add_text(self, id: str, text: str, position: tuple[int, int]):
-        self._display_elements.append(TextElement(id, text, position))
+    def add_text(self, id: str, text: str, font_size: int, position: tuple[int, int]):
+        self._display_elements.append(TextElement(id, text, font_size, position))
         self._update_event.set()
         logger.info(f"added {id} with text {text} at {position}")
 
