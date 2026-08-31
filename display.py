@@ -14,7 +14,7 @@ class Display:
 
         # logo
         self.waveshare.add_text("logo_text", "nyaaDisplay v0.2", 20, (0, 0))
-        self.waveshare.add_text("subtext", "yunoCorp", 12, (200, 30))
+        self.waveshare.add_text("subtext", "yunoCorp", 12, (200, 0))
         logger.info("logo write!")
 
         # pos
@@ -25,7 +25,7 @@ class Display:
 
         # cmd
         self.waveshare.add_text("cmd", "cmd: ", 14, (0, 100))
-        self.waveshare.add_text("cmd_text", "", 14, (30, 100))
+        self.waveshare.add_text("cmd_text", "", 14, (40, 100))
         logger.info("cmd write!")
         logger.info("display ready!")
 
