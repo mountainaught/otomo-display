@@ -19,7 +19,7 @@ if __name__ == "__main__":
         asyncio.run(main())
     except KeyboardInterrupt:
         print("\nProgram stopped by user.")
-        ble.stop()
-        display.stop()
+        asyncio.run(ble.stop())
+        asyncio.run(display.stop())
     except Exception as e:
         print(f"An error occurred in the main loop: {e}")
