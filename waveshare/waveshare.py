@@ -25,8 +25,8 @@ class Waveshare:
         self._task = None
 
         self._display_elements: List[TextElement] = []
-        self._update_event = asyncio.Event()
         self._update_queue: List[TextElement] = []
+        self._update_event = asyncio.Event()
         self.padding = 2
 
         logger.info("init and clear")
@@ -82,8 +82,6 @@ class Waveshare:
     def add_text(self, id: str, text: str, font_size: int, position: tuple[int, int]):
         new_element = TextElement(id, text, font_size, position)
         self._display_elements.append(new_element)
-
-        self._update_event.set()
         self._update_queue.append(new_element)
         logger.info(f"added {id} with text {text} at {position}")
 
@@ -91,7 +89,8 @@ class Waveshare:
         for element in self._display_elements:
             if element.id == id:
                 element.text = text
-
-                self._update_event.set()
                 self._update_queue.append(element)
                 break
+
+    def update_screen(self):
+        self._update_event.set()
