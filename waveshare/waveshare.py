@@ -32,7 +32,7 @@ class Waveshare:
         logger.info("init and clear")
 
     async def start(self):
-        await asyncio.wait(epd.init())
+        await asyncio.gather(epd.init())
         epd.Clear(0xFF)
         self._task = asyncio.create_task(self._run_loop())
 
