@@ -52,7 +52,7 @@ class Waveshare:
             await self._update_event.wait()
             self._update_event.clear()
 
-            update_queue = self._update_queue
+            update_queue = self._update_queue.copy()
             self._update_queue.clear()
 
             logger.info("updating...")
