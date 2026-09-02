@@ -12,7 +12,7 @@ async def main():
     ble = BLEManager(display)
 
     try:
-        await display.start()
+        display.start()
         await ble.start()
         await asyncio.Event().wait()
     finally:
