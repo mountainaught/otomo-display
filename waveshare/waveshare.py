@@ -1,8 +1,6 @@
 import os
 import asyncio
 import logging
-from typing import List
-
 from .lib import epd2in13_V4
 from PIL import Image, ImageDraw, ImageFont
 
@@ -12,8 +10,7 @@ font_path = os.path.join(os.path.dirname(__file__), "lib", "Font.ttc")
 
 
 class TextElement:
-    def __init__(self, id: str, text: str, font_size: int, position: tuple[int, int]):
-        self.id = id
+    def __init__(self, text: str, font_size: int, position: tuple[int, int]):
         self.text = text
         self.font = ImageFont.truetype(font_path, font_size)
         self.position = position
@@ -24,8 +21,8 @@ class Waveshare:
     def __init__(self):
         self._task = None
 
-        self._display_elements: List[TextElement] = []
-        self._update_queue: List[TextElement] = []
+        self._display_elements: dict[str, TextElement] = {}
+        self._update_queue: set[str] = set()
         self._update_event = asyncio.Event()
         self.padding = 2
 
@@ -55,8 +52,12 @@ class Waveshare:
             await self._update_event.wait()
             self._update_event.clear()
 
+            update_queue = self._update_queue
+            self._update_queue.clear()
+
             logger.info("updating...")
-            for element in self._update_queue:
+            for element_id in update_queue:
+                element = self._display_elements[element_id]
                 old_bbox = element.previous_bbox  # in case old one is bigger
                 padding = self.padding
 
@@ -73,24 +74,29 @@ class Waveshare:
                 # clear old text and write new one
                 draw.rectangle(text_bg, fill=255)
                 draw.text(element.position, element.text, font=element.font, fill=0)
-                logger.info(f"updated {element.id} with text {element.text} at {element.position}")
-
-                self._update_queue.remove(element)
+                logger.info(f"updated {element_id} with text {element.text} at {element.position}")
             await asyncio.to_thread(epd.displayPartial, epd.getbuffer(canvas))
             logger.info("update done!")
 
-    def add_text(self, id: str, text: str, font_size: int, position: tuple[int, int]):
-        new_element = TextElement(id, text, font_size, position)
-        self._display_elements.append(new_element)
-        self._update_queue.append(new_element)
-        logger.info(f"added {id} with text {text} at {position}")
+    def add_text(self, element_id: str, text: str, font_size: int, position: tuple[int, int]):
+        # don't allow overwriting
+        if id in self._display_elements:
+            logger.warning(f"id {element_id} already exists!")
+            return
 
-    def update_text(self, id: str, text: str):
-        for element in self._display_elements:
-            if element.id == id:
-                element.text = text
-                self._update_queue.append(element)
-                break
+        new_element = TextElement(text, font_size, position)
+        self._display_elements[element_id] = new_element
+        self._update_queue.add(element_id)
+        logger.info(f"added {element_id} with text {text} at {position}")
+
+    def update_text(self, element_id: str, text: str):
+        element = self._display_elements[element_id]
+        if element is None:
+            logger.warning(f"id {element_id} not found!")
+            return
+        element.text = text
+        if element_id not in self._update_queue:
+            self._update_queue.add(element_id)
 
     def update_screen(self):
         self._update_event.set()
