@@ -8,8 +8,8 @@ class Display:
     def __init__(self):
         self.waveshare = Waveshare()
 
-    def start(self):
-        self.waveshare.start()
+    async def start(self):
+        await self.waveshare.start()
         logger.info("display started")
 
         # logo
