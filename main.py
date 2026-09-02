@@ -3,7 +3,7 @@ import asyncio
 from display import Display
 from ble import BLEManager
 # TODO: make this a boot parameter
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.WARN)
 
 
 async def main():

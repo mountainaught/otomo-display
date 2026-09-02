@@ -30,10 +30,10 @@ class Waveshare:
         self.padding = 2
 
         logger.info("init and clear")
-
-    async def start(self):
-        await asyncio.wait(epd.init())
+        asyncio.wait(epd.init())
         epd.Clear(0xFF)
+
+    def start(self):
         self._task = asyncio.create_task(self._run_loop())
 
     async def stop(self):
